@@ -21,9 +21,21 @@ metadata:
 
 解析后从 ExtendedSaveData 提取 `com.<作者>.<插件>` GUID，与目标环境已装插件清单比对，差集即缺失插件。
 
+**mods 字段不可信**：部分卡（KKS 卡常见）不写 `Parameter.mods`，guid 直接内嵌在服装/配饰数据里，只查该字段会漏判。依赖判定双路：解全部数据块取 `ExtendedSaveData` / `mods`，再对整个卡文件搜 `[作者]名字` 形式的 guid 字符串，两路合并后与已装清单比对。
+
 环境归属参考判据：只含通用插件 GUID → 补丁系环境；含扩展父级/配饰插件 GUID → 扩展插件系环境。扩展插件包按自身说明声明兼容环境，装前确认；装后出现界面异常即回滚。验证环境归属查 `BepInEx\LogOutput.log` 有无插件加载失败、看 plugins 目录前缀。
 
 **安装范围 = GUID 差集，不整套安装；写入游戏目录前先备份。**
+
+## 2.5 来源纪律
+
+找卡片或 mod 时先用用户点名的 Telegram 频道搜索（`t.me/s/<频道>?q=<关键词>`）和站内索引；**不主动去 pixiv 或作者店铺翻找**，除非用户明确指定来源。KK Archive（`koikatsucards.com/mod_library?q=<名或 guid>`）免登录可按名/guid/作者搜，条目页给源消息链接。
+
+## 2.6 官方合集与本地 all_mod_list
+
+单个 mod 缺件时优先现下：KK Archive（`koikatsucards.com/mod_library?q=<名或 guid>`）查源消息，再用 `tg.i-c-a.su/media/<频道>/<消息号>` 直取文件；官方 Sideloader Modpack 也可按目录单下（`sideload.betterrepack.com/download/KKEC/`，按分类与作者分目录）。
+
+整批合集（all_mod_list，约 300+GB）：索引 `list.txt` + `pack\betterrepack-sideloader-modpack-and-suggcon-NN-0\` 分卷。取单个 mod：`list.txt` 搜关键字定位 zipmod 名 → 在对应 pack 内用 zipfile 定位条目 → CR 法按 offset 取条目字节并校验 sha256。分卷 30GB 级，只在整批需求时动包；单 mod 缺件优先现下。缓存位置曾为 `D:\Files\Tapes\all_mod_list` 与 `Tapes\all_mod_list`，已清理，需要时重新获取。
 
 ## 3. 落点与校验
 
