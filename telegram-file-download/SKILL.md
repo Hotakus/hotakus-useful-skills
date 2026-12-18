@@ -1,6 +1,6 @@
 ---
 name: telegram-file-download
-description: Telegram 公开频道文件下载——拿到 t.me/<频道>/<消息号> 链接需下载附件时使用，覆盖免登录镜像接口、tdl 登录下载、下载后完整性校验。不适用于私密/受限频道（那必须账号登录）。
+description: Telegram 公开频道文件下载——拿到 t.me/<频道>/<消息号> 链接需下载附件时使用，覆盖免登录镜像接口、tdl 登录下载、下载后完整性校验；恋活/KKS 附件优先转 koikatsu-guidelines 的 kktools download。不适用于私密/受限频道（那必须账号登录）。
 license: MIT
 metadata:
   tags: telegram, download, media, mirror, http
@@ -30,17 +30,30 @@ metadata:
 
 ## 3. 免登录镜像路径
 
-**需要免登录时，使用 tg.i-c-a.su（xtrime-ru/TelegramRSS）的 JSON 与 media 接口。**
+**需要免登录时优先用 telegramdownload.org，tg.i-c-a.su 作备用；两者都失败再走登录路径（第 4 节）。**
 
-先取元数据确认文件名与字节数，再下文件——不跳过元数据直接下载。
+### 3.1 telegramdownload.org（首选）
 
 元数据接口：
 
 ```http
-GET https://tg.i-c-a.su/json/<channel>/?id=<post>&limit=1
+POST https://telegramdownload.org/api/file-info
+Content-Type: application/json
+
+{"url": "https://t.me/<channel>/<post>", "name": "", "turnstileToken": ""}
 ```
 
-从响应的 `messages[0].media.document` 读取 `attributes[0].file_name`、`size`、`id`。
+响应 JSON 含 `name`、`size`、`token`；`turnstileToken` 传空字符串即可，无需过验证。
+
+下载接口：
+
+```http
+GET https://telegramdownload.org/api/download?url=<原链接>&token=<token>
+```
+
+下载后比对 `len(body)` 与元数据 `size`。
+
+### 3.2 tg.i-c-a.su（备用）
 
 直链接口：
 
@@ -48,32 +61,38 @@ GET https://tg.i-c-a.su/json/<channel>/?id=<post>&limit=1
 GET https://tg.i-c-a.su/media/<channel>/<post>
 ```
 
-响应 `Content-Type` 为 `application/octet-stream`；`Content-Disposition` 中的文件名带 `_<document_id>` 后缀，保存时用元数据里的原始文件名。
+响应 `Content-Type` 为 `application/octet-stream`；文件名从 `Content-Disposition` 取，带 `_<document_id>` 后缀，保存时去掉。
 
-### 3.1 镜像使用约束
+该镜像的 `/json` 元数据只作参考：实测其 `id` 索引会错位（请求某消息却返回同频道其他消息），不要拿 `/json` 的文件名/大小做最终校验；直链也可能出现 `IncompleteRead`（内容截断），以实际字节数为准。
+
+### 3.3 镜像使用约束
 
 **镜像有明确使用限制，超出即被临时封禁。**
 
-| 限制 | 值 |
-|------|-----|
-| 频率 | 15 请求/分钟 |
-| 范围 | 仅公开频道 |
-| 用途 | 禁止当图床或媒体托管，禁止多客户端反复抓同一频道媒体 |
-| 隐私 | 流量经过第三方服务器，敏感文件走登录路径 |
+| 镜像 | 限制 |
+|------|------|
+| telegramdownload.org | 每日 15 次；429 表示当日额度用完 |
+| tg.i-c-a.su | 15 请求/分钟；仅公开频道；禁止当图床或媒体托管 |
 
-### 3.2 镜像失效时的回退
+两个镜像都走第三方服务器，敏感文件走登录路径。
 
-**镜像返回非 200 或内容为空时，改用登录路径，不对同一 URL 重复探测。**
+### 3.4 镜像失效时的回退
 
-### 3.3 媒体组必须取全
+**镜像返回非 200、内容为空或大小不符时，换下一个镜像；两个都失败再走登录路径，不对同一 URL 反复重试。**
+
+### 3.5 媒体组必须取全
 
 **帖子带 `grouped_id` 时，按 `grouped_id` 取全同组成员，不只下 `media` 返回的第一条。**
 
-镜像的 `/json` 与 `/media` 接口对媒体组只返回组内第一条。同组成员是连续的 message id：逐条请求 `json/<channel>/?id=<post>`，比对 `grouped_id`，命中的全部下载。
+镜像对媒体组只返回组内第一条。同组成员是连续的 message id：逐条请求 `json/<channel>/?id=<post>`，比对 `grouped_id`，命中的全部下载。
 
 **错误**：只下 `t.me/<channel>/<post>` 指向的那一条，漏掉同组其余文件。
 
 示例：`/KKDOC/6128` 的 `grouped_id` 为 `14188624021747989`，组内成员是 6127 与 6128，两条都要下。
+
+### 3.6 恋活/KKS 场景分叉
+
+**目标为恋活/KKS 附件（KKDOC、KK_archive_modlibrary 等频道，或角色卡/zipmod）时，优先加载 koikatsu-guidelines 并用 `kktools download`；该工具已内置上述镜像 failover 与校验，本 Skill 只作兜底。**
 
 ## 4. 登录路径（tdl）
 
@@ -139,10 +158,11 @@ tdl dl -u <t.me 链接> -d <目录>  # 下载指定消息的附件
 
 | 场景 | 做法 |
 |------|------|
-| 公开频道单文件 | 元数据接口 → media 直链 → 下载 → 校验 |
+| 公开频道单文件 | telegramdownload.org 元数据 → 下载 → 校验；失败换 tg.i-c-a.su |
+| 恋活/KKS 附件（KKDOC 等） | 加载 koikatsu-guidelines，用 `kktools download` |
 | 私密频道 | tdl 登录后 `tdl dl -u <link>` |
 | 批量下载 | tdl 配合 `-f result.json` 或 `--group` |
-| 镜像被限流 | 停止请求，切换登录路径 |
+| 镜像被限流 | 停止请求，切换另一镜像或登录路径 |
 
 ## 8. 禁止事项
 
