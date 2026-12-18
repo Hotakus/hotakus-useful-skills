@@ -10,6 +10,24 @@ metadata:
 
 适用范围：Koikatsu / Koikatsu Sunshine 的卡片、zipmod、BepInEx 插件操作。
 
+## 0. 工具
+
+本机有 `koikatsu-tools`（`C:\Users\Hotakus\Documents\deepseek-harness\default-workspace\koikatsu-tools`，入口 `.\kktools.cmd`）。优先用工具，只有工具没覆盖的场景才写脚本：
+
+| 需求 | 命令 |
+|---|---|
+| 解析卡 / 查依赖 | `kktools card <卡.png>`、`kktools deps <卡.png> --read-index <index.json>` |
+| 建索引 | `kktools index <mods目录> --out <index.json>` |
+| 校验 | `kktools verify <卡.png 或 .zipmod>` |
+| 安装（装 zipmod 后自动重建索引） | `kktools install --cards ... --zipmods ...` |
+| 解包 | `kktools unpack <包> --dest <目录>` |
+| 搜索 / 下载 | `kktools search "关键词"`、`kktools download <链接>`（默认优先系统代理） |
+| 清理 | `kktools clean --yes` |
+
+指向恋活频道的 t.me 链接（KKDOC、KK_archive_modlibrary 等）直接用 `kktools download`，不需要加载 telegram-file-download。
+
+**下载默认优先走系统代理**：`kktools download` 自动探测环境变量（`HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`，`socks5://` 会被跳过）再回退 Windows `Internet Settings`。执行下载时不加 `--no-proxy`；代理不可用或目标为内网时才加。`--proxy <url>` 用于显式指定代理。
+
 ## 1. 卡片识别
 
 卡片 = PNG 图像段 + 尾部数据段。尾部以 `KoiKatuChara`（角色）、`KoiKatuClothes`（服装）、`KoiKatuScene`（场景）标记开头，后接 msgpack 数据；图像段仅几十到几百 KB。解析产物为角色参数、配饰列表与 ExtendedSaveData。
@@ -65,5 +83,6 @@ metadata:
 
 - [ ] 先解卡片标记与 GUID，再下结论？
 - [ ] 插件安装判过环境、做过备份？
+- [ ] 下载走了系统代理（未误加 `--no-proxy`）？
 
 具体案例与历史错误见 `cases/`，遇错位、落位、插件问题先读对应条目。
