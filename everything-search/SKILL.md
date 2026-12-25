@@ -15,7 +15,7 @@ metadata:
 | 项 | 值 |
 |---|---|
 | Everything 主程序 | `C:\Program Files (x86)\Everything\Everything.exe`，版本 `1.4.1.1032`，已运行 |
-| ES 可执行文件 | `C:\Users\Hotakus\.local\bin\es.exe`，版本 `1.1.1.40`，该目录已在 PATH 中 |
+| ES 可执行文件 | `Get-Command es.exe` 定位（不在 PATH 时查 `$env:USERPROFILE\.local\bin\es.exe`），版本 `1.1.1.40` |
 | 连接方式 | ES 通过 IPC 连接正在运行的 Everything 实例（默认实例） |
 | 官方文档 | https://www.voidtools.com/zh-cn/support/everything/command_line_interface/ |
 
@@ -28,13 +28,13 @@ es.exe -version                  # 期望输出 1.1.1.40
 es.exe -get-everything-version   # 期望输出主程序版本，如 1.4.1.1032
 ```
 
-- `es.exe` 不在 PATH：先检查 `C:\Users\Hotakus\.local\bin\es.exe`；不存在就用 `Invoke-WebRequest` 从官方下载页取 ES。
+- `es.exe` 不在 PATH：先检查 `$env:USERPROFILE\.local\bin\es.exe`；不存在就用 `Invoke-WebRequest` 从官方下载页取 ES。
 - 查询返回退出码 8 / 报 “Everything IPC window not found”：Everything 主程序没运行。报告用户后停止，不要空转重试。
 - 退出码 9：仅在加了 `-no-result-error` 时表示“没有匹配结果”，不等于故障。
 
 ## 3. 核心规则
 
-1. **PowerShell 下多词查询必须加 `-argv`**：PowerShell 会把自己的引号原样传给 ES，引号会被当成搜索文本的一部分，导致带空格的查询静默返回 0 条。把 `-argv` 放在查询串之前，或改用 `-search "<query>"`。实测：`es.exe -n 2 -json -argv 'path:G:\SoftWares\jetbrain ext:md'` 正常返回 80 条；去掉 `-argv` 同一查询返回 0 条。
+1. **PowerShell 下多词查询必须加 `-argv`**：PowerShell 会把自己的引号原样传给 ES，引号会被当成搜索文本的一部分，导致带空格的查询静默返回 0 条。把 `-argv` 放在查询串之前，或改用 `-search "<query>"`。实测：`es.exe -n 2 -json -argv 'path:C:\Projects\demo ext:md'` 带 `-argv` 正常返回匹配；去掉 `-argv` 同一查询返回 0 条。
 2. **有界检索**：每次调用都带 `-n <num>`，并用 `path:`、`ext:`、`dm:`、`size:` 收窄范围；禁止无界输出整盘结果。
 3. **机器解析用 `-json`**：JSON 输出是一个数组，用 `(& es.exe ... -json -argv '<query>' | Out-String) | ConvertFrom-Json` 解析；`-csv` / `-tsv` 同样可用。默认输出是纯文本路径。字段：配合 `-full-path` 时完整路径在 `filename`（没有 `full_path` 字段），`size` 是字节数，`date_modified` 是 Windows FILETIME（100ns 计数，如 `134416029350000000`），不是日期字符串。转换用 `[DateTime]::FromFileTime([int64]$_.date_modified)`；`[datetime]$_.date_modified` 会得到 `0426` 年的错误日期（实测）。路径含中文时不要走管道，见第 8 条。
 4. **需要额外列时显式声明**：`-full-path`、`-size`、`-dm` 等；默认只输出文件名。
@@ -50,7 +50,7 @@ es.exe -get-everything-version   # 期望输出主程序版本，如 1.4.1.1032
 es.exe -n 20 -sort dm -json -argv 'ext:pdf'
 
 # 指定目录下的 Markdown，排除 node_modules
-es.exe -n 30 -json -argv 'path:G:\SoftWares\jetbrain ext:md !node_modules'
+es.exe -n 30 -json -argv 'path:C:\Projects\demo ext:md !node_modules'
 
 # 先看数量，再决定是否列举
 es.exe -argv 'path:D:\Media ext:mp4' -get-result-count

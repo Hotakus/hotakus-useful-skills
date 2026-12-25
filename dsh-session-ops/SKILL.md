@@ -25,7 +25,7 @@ GUI 只能人看、Markdown 只能人读、ZIP 对模型零可见；直接读存
 
 - 会话 id 形如 `session-8ade67da-63b6-455b-b8fa-948cd4a1a499`。
 - 存档目录：`$DSH_HOME\sessions\<workspaceKey>\<session-id>\`
-  - `workspaceKey` 是工作区路径编码，如 `--C-Users-Hotakus-Documents-deepseek-harness-default-workspace--`。
+  - `workspaceKey` 是工作区绝对路径的编码，如 `--C-Users-<用户名>-Documents-<工作区>--`。
   - 会话文件：`session.v4.jsonl.zstd`（版本号随 DSH 升级，当前 v4）。
 - 元数据缓存：`$DSH_HOME\storages\session_projcache\sessions\<session-id>.json`（JSON 文本，约 1MB）。
 

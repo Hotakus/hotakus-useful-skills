@@ -12,7 +12,7 @@ metadata:
 
 ## 0. 工具
 
-本机有 `koikatsu-tools`（`C:\Users\Hotakus\Documents\deepseek-harness\default-workspace\koikatsu-tools`，入口 `.\kktools.cmd`）。优先用工具，只有工具没覆盖的场景才写脚本：
+工作区里有 `koikatsu-tools` 目录时优先用它（入口 `.\kktools.cmd`）；找不到时先向用户确认所在路径，再决定是否写脚本：
 
 | 需求 | 命令 |
 |---|---|
@@ -53,7 +53,7 @@ metadata:
 
 单个 mod 缺件时优先现下：KK Archive（`koikatsucards.com/mod_library?q=<名或 guid>`）查源消息，再用 `tg.i-c-a.su/media/<频道>/<消息号>` 直取文件；官方 Sideloader Modpack 也可按目录单下（`sideload.betterrepack.com/download/KKEC/`，按分类与作者分目录）。
 
-整批合集（all_mod_list，约 300+GB）：索引 `list.txt` + `pack\betterrepack-sideloader-modpack-and-suggcon-NN-0\` 分卷。取单个 mod：`list.txt` 搜关键字定位 zipmod 名 → 在对应 pack 内用 zipfile 定位条目 → CR 法按 offset 取条目字节并校验 sha256。分卷 30GB 级，只在整批需求时动包；单 mod 缺件优先现下。缓存位置曾为 `D:\Files\Tapes\all_mod_list` 与 `Tapes\all_mod_list`，已清理，需要时重新获取。
+整批合集（all_mod_list，约 300+GB）：索引 `list.txt` + `pack\betterrepack-sideloader-modpack-and-suggcon-NN-0\` 分卷。取单个 mod：`list.txt` 搜关键字定位 zipmod 名 → 在对应 pack 内用 zipfile 定位条目 → CR 法按 offset 取条目字节并校验 sha256。分卷 30GB 级，只在整批需求时动包；单 mod 缺件优先现下。缓存目录（`<缓存目录>\all_mod_list`）已清理，需要时重新获取；具体位置按用户的缓存目录确认。
 
 ## 3. 落点与校验
 

@@ -31,7 +31,7 @@ Pixcall 的 MCP 工具与本机 `/api/v1` 操作同一份本地图库。官方 `
 ### 2.2 本地 REST（批量或校验时）
 
 - 地址：`http://127.0.0.1:22510/api/v1`；端口以 `%LOCALAPPDATA%\Pixcall\server.port` 为准。契约：`GET /api/v1/openapi.yaml`。
-- 鉴权：从 `C:\Users\Hotakus\.dsh\.credentials.yaml` 的 `PIXCALL_API_KEY` 取值，去掉 YAML 引号后放入 `Authorization: Bearer <key>`。禁止打印或写入回复、日志、普通文件。
+- 鉴权：从 `$env:USERPROFILE\.dsh\.credentials.yaml` 的 `PIXCALL_API_KEY` 取值，去掉 YAML 引号后放入 `Authorization: Bearer <key>`。禁止打印或写入回复、日志、普通文件。
 - 单条回读：`GET /entries/{id}`；标签与文件夹也各有单条 GET 端点。写操作的 REST 路径与 MCP 共享同一后端。
 - 标签增量：增加用 `POST /entries/{id}/tags`，移除用 `DELETE /entries/{id}/tags/{tag_id}`。禁止用整条 entry PATCH 去替换标签数组。
 - 写调用异常时先按 §4.1 回读，不直接重放写请求。
@@ -113,5 +113,5 @@ Pixcall 的 MCP 工具与本机 `/api/v1` 操作同一份本地图库。官方 `
 
 ## 8. 来源与维护
 
-- 底稿：Pixcall 0.9.7 内置 `SKILL.md`（`export-mcp-skill`，2026-12-21 取自 `G:\SoftWares\Pixcall\resources\app.asar` 的 preferences renderer）。
+- 底稿：Pixcall 0.9.7 内置 `SKILL.md`（`export-mcp-skill`，2026-12-21 取自 `<Pixcall 安装目录>\resources\app.asar` 的 preferences renderer）。
 - 补充：同版本上的实测坑与验收流程（2026-12-21）。Pixcall 升级后重新验证 §4 的每一条，再修改本文。

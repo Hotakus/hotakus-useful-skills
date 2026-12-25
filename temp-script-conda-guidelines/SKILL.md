@@ -102,7 +102,7 @@ print("✅ 下载成功")  # 输出可能是 "? 下载成功"
 
 判断 conda 环境是否存在，必须直接检查解释器路径，禁止调用 `conda env list` / `conda info`（二者在沙箱内会因命名管道限制崩溃）。
 
-- 检查法：`Test-Path 'G:\SoftWares\anaconda3\envs\<name>\python.exe'` 或 `Get-ChildItem 'G:\SoftWares\anaconda3\envs' -Directory`。
+- 检查法：`Test-Path "<conda-root>\envs\<name>\python.exe"` 或 `Get-ChildItem "<conda-root>\envs" -Directory`。`<conda-root>` 是 conda 安装根目录，按用户环境确认后填入。
 - 列出环境：直接列 `envs\*` 目录，不经过 conda CLI。
 - 检查某环境内的包：`conda list -n <name>`（此命令可用），或 `<env python> -c "import <pkg>"`。
 - 已知环境清单（本机）：`py3.12`、`test`（`test` 无 python.exe，不可用）。
@@ -113,8 +113,8 @@ print("✅ 下载成功")  # 输出可能是 "? 下载成功"
 
 | 任务类型 | 解释器 | 实测启动 |
 |---|---|---|
-| 标准库 / 网络 / JSON / 文本处理 | `G:\SoftWares\anaconda3\envs\py3.12\python.exe` | 中位 152 ms |
-| 数值 / 数据分析（numpy/pandas） | `G:\SoftWares\anaconda3\python.exe`（base） | 中位 324 ms |
+| 标准库 / 网络 / JSON / 文本处理 | `<conda-root>\envs\py3.12\python.exe` | 中位 152 ms |
+| 数值 / 数据分析（numpy/pandas） | `<conda-root>\python.exe`（base） | 中位 324 ms |
 | 必须按环境名语义化指定 | `conda run --no-capture-output -n <env> python` | 中位 3457 ms |
 
 - `py3.12` 环境只有 `requests 2.34.2`，无 numpy/pandas；`base` 有 numpy 2.1.3 等科学栈。选环境前先确认目标包在不在。
@@ -148,7 +148,7 @@ print("✅ 下载成功")  # 输出可能是 "? 下载成功"
 | 写临时脚本 | `write` 到 `$env:TMP` 专用子目录，独立 `.py` 文件 |
 | 多条件断言 | 脚本内 `[TAG] OK/FAIL` + `SUMMARY`，ASCII 标记，退出码 0/1 |
 | 读写的文本 | 显式 `encoding='utf-8'` |
-| 查环境是否存在 | `Test-Path 'G:\SoftWares\anaconda3\envs\<name>\python.exe'` |
+| 查环境是否存在 | `Test-Path "<conda-root>\envs\<name>\python.exe"` |
 | 轻任务 | `py3.12` 绝对路径（152 ms） |
 | 数值任务 | base 绝对路径（324 ms，numpy 2.1.3） |
 | 环境缺失 | 停止，报告，等用户明确同意 |
