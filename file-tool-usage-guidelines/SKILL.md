@@ -30,7 +30,7 @@ metadata:
 |------|------|
 | 查看文件内容（全文 / 行号范围 / 片段 / 验证编辑结果） | `read` |
 | 确认某内容是否存在 / 位于何处 | `grep` |
-| 按文件名找文件 | `glob` |
+| 按文件名找文件 | 工作区内用 `glob`；全盘按文件名/属性（大小、修改时间、扩展名）用 `everything-search` skill 的 `es.exe` |
 
 **错误**：用 PowerShell `Get-Content` 读文件、`Select-String` 检索——控制台按 GBK 解码 UTF-8 导致中文乱码，且转义层易碎。
 
@@ -104,7 +104,7 @@ metadata:
 |------|------|
 | 读文件内容 | `read` |
 | 检索内容 / 定位 | `grep` |
-| 按文件名查找 | `glob` |
+| 按文件名查找 | 工作区内 `glob`；全盘/按属性 → `everything-search` skill 的 `es.exe` |
 | 写文件 | `write` |
 | 改文件 | `edit`（精确替换） |
 | git / npm 查询 / 进程 / 目录操作 / 构建测试 | `bash` |
